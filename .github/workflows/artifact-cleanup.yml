@@ -12,14 +12,14 @@ jobs:
   cleanup:
     runs-on: ubuntu-latest
     steps:
-      - name: Keep latest 4 artifacts per name
+      - name: Keep latest 2 artifacts per name
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
             --jq '.artifacts[] | [.name, .created_at, .id] | @tsv' > artifacts.tsv
-          sort -k1,1 -k2,2r artifacts.tsv | awk -F'\t' '{count[$1]++; if (count[$1] > 4) print $3}' > delete_ids.txt
+          sort -k1,1 -k2,2r artifacts.tsv | awk -F'\t' '{count[$1]++; if (count[$1] > 2) print $3}' > delete_ids.txt
           echo "Deleting $(wc -l < delete_ids.txt) artifacts"
           while read -r id; do
             [ -n "$id" ] && gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted $id"
